@@ -318,15 +318,15 @@ void irmp_register_complete_callback_function(void (*aCompleteCallbackFunction)(
 #  define IRMP_SUPPORT_GREE_PROTOCOL            0
 #endif
 
-#if IRMP_SUPPORT_BOSE_PROTOCOL == 1 && (IRMP_SUPPORT_RC5_PROTOCOL == 1 || IRMP_SUPPORT_S100_PROTOCOL) == 1 && F_INTERRUPTS <= 15000
+#if IRMP_SUPPORT_BOSE_PROTOCOL == 1 && (IRMP_SUPPORT_RC5_PROTOCOL == 1 || IRMP_SUPPORT_S100_PROTOCOL) == 1 && F_INTERRUPTS < 15000
 #  warning BOSE protocol conflicts with RC5 and S100 at 10kHz and 15 kHz, please enable only one of those protocols
 #  warning BOSE protocol disabled
 #  undef IRMP_SUPPORT_BOSE_PROTOCOL
 #  define IRMP_SUPPORT_BOSE_PROTOCOL           0
 #endif
 
-#if F_INTERRUPTS > 100000
-# warning F_INTERRUPTS too high (should be not greater than 100000)
+#if F_INTERRUPTS > 20000
+# warning F_INTERRUPTS too high (should be not greater than 20000)
 #endif
 
 #include "irmpprotocols.h"

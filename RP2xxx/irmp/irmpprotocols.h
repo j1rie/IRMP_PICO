@@ -24,7 +24,7 @@
  *---------------------------------------------------------------------------------------------------------------------------------------------------
  */
 #define IRMP_UNKNOWN_PROTOCOL                    0              // unknown protocol
-#define IRMP_SIRCS_PROTOCOL                      1              // Sony
+#define IRMP_SIRCS_PROTOCOL                      1              // Sony 12 bit
 #define IRMP_NEC_PROTOCOL                        2              // NEC with 32 bits, 16 address + 8 (+ 8 generated) command bits, Pioneer, JVC, Toshiba, NoName etc.
 #define IRMP_SAMSUNG_PROTOCOL                    3              // Samsung
 #define IRMP_MATSUSHITA_PROTOCOL                 4              // Matsushita
@@ -88,8 +88,10 @@
 #define IRMP_MELINERA_PROTOCOL                  60
 #define IRMP_RC6A20_PROTOCOL                    61              // RC6A20, e.g. Sky+
 #define IRMP_RC6A28_PROTOCOL                    62              // RC6A28, e.g. Sky Q (Sky+ Pro)
+#define IRMP_SIRCS15_PROTOCOL                   63              // Sony 15 bit
+#define IRMP_SIRCS20_PROTOCOL                   64              // Sony 20 bit
 
-#define IRMP_N_PROTOCOLS                        62              // number of supported protocols
+#define IRMP_N_PROTOCOLS                        64              // number of supported protocols
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
  * timing constants:
@@ -102,11 +104,19 @@
 #if IRMP_SUPPORT_NIKON_PROTOCOL == 1
 #  define IRMP_TIMEOUT_NIKON_TIME               29500.0e-6                  // 2nd timeout after 29.5 ms darkness (only for NIKON!)
 #  define IRMP_TIMEOUT_NIKON_TIME_MS            29500L                      // 2nd timeout after 29.5 ms darkness
+#ifndef __linux__
 typedef uint_fast16_t    PAUSE_LEN;
+#else
+typedef unsigned int     PAUSE_LEN;
+#endif
 #  define IRMP_TIMEOUT_NIKON_LEN                (PAUSE_LEN)(F_INTERRUPTS * IRMP_TIMEOUT_NIKON_TIME + 0.5)
 #else
 #  if (F_INTERRUPTS * IRMP_TIMEOUT_TIME_MS) / 1000000 >= 254
+#ifndef __linux__
 typedef uint_fast16_t    PAUSE_LEN;
+#else
+typedef unsigned int     PAUSE_LEN;
+#endif
 #  else
 typedef uint_fast8_t     PAUSE_LEN;
 #  endif
@@ -117,8 +127,12 @@ typedef uint_fast8_t     PAUSE_LEN;
 #define IRMP_KEY_RELEASE_TIME                   25.0e-3                  // key release timeout detection after 25.0 ms darkness
 #define IRMP_KEY_RELEASE_LEN                    (uint16_t)(F_INTERRUPTS * IRMP_KEY_RELEASE_TIME + 0.5)
 
-#  if F_INTERRUPTS > 25000
+#  if F_INTERRUPTS > 20000
+#ifndef __linux__
 typedef uint_fast16_t    LEN_T;
+#else
+typedef unsigned int    LEN_T;
+#endif
 #  else
 typedef uint_fast8_t     LEN_T;
 #  endif
@@ -143,12 +157,13 @@ typedef uint_fast8_t     LEN_T;
 #define SIRCS_FRAMES                            3                               // SIRCS sends each frame 3 times
 #define SIRCS_AUTO_REPETITION_PAUSE_TIME          25.0e-3                       // auto repetition after 25ms
 #define SIRCS_FRAME_REPEAT_PAUSE_TIME             25.0e-3                       // frame repeat after 25ms
-#define SIRCS_ADDRESS_OFFSET                    15                              // skip 15 bits
-#define SIRCS_ADDRESS_LEN                       5                               // read up to 5 address bits
+#define SIRCS_ADDRESS_OFFSET                    7                               // skip 7 bits
+#define SIRCS_ADDRESS_LEN                       13                              // read up to 13 address bits
 #define SIRCS_COMMAND_OFFSET                    0                               // skip 0 bits
-#define SIRCS_COMMAND_LEN                       15                              // read 12-15 command bits
-#define SIRCS_MINIMUM_DATA_LEN                  12                              // minimum data length
-#define SIRCS_COMPLETE_DATA_LEN                 20                              // complete length - may be up to 20
+#define SIRCS_COMMAND_LEN                       7                               // read 7 command bits
+#define SIRCS_COMPLETE_DATA_LEN_12              12                              // minimum data length 12 bit
+#define SIRCS_COMPLETE_DATA_LEN_15              15                              // complete length 15 bit
+#define SIRCS_COMPLETE_DATA_LEN_20              20                              // complete length 20 bit
 #define SIRCS_STOP_BIT                          0                               // has no stop bit
 #define SIRCS_LSB                               1                               // LSB...MSB
 #define SIRCS_FLAGS                             0                               // flags

@@ -1020,12 +1020,14 @@ test2:	sprintf(testfilename, "test2_%u", j); printf("write into %s\n", testfilen
 						}
 					}
 					printf("***********************\n");
-					printf("-----new-----, count: %d %s\n", count, count == 255 || (count == 257 && (inBuf[1] == 0x02)) || (count == 0 && inBuf[1] == 0x12) || (count == 254 && inBuf[1] == 0x13) || (count == 511 && inBuf[1] == 0x2f) ? "OK" : "FAILED");
-					if (!(count == 255 || (count == 257 && inBuf[1] == 0x02) || (count == 0 && inBuf[1] == 0x12) || (count == 254 && inBuf[1] == 0x13) || (count == 511 && inBuf[1] == 0x2f))) {
+					//printf("-----new-----, count: %d %s\n", count, count == 255 || (count == 257 && (inBuf[1] == 0x02)) || (count == 0 && inBuf[1] == 0x12) || (count == 254 && inBuf[1] == 0x13) || (count == 511 && inBuf[1] == 0x2f) ? "OK" : "FAILED");
+					//if (!(count == 255 || (count == 257 && inBuf[1] == 0x02) || (count == 0 && inBuf[1] == 0x12) || (count == 254 && inBuf[1] == 0x13) || (count == 511 && inBuf[1] == 0x2f))) {
+					printf("-----new-----, count: %d %s\n", count, count == 255 || (count == 257 && (rrBuf[0] == 0x01)) || (count == 0 && rrBuf[0] == 0x12) || (count == 254 && rrBuf[0] == 0x12) || (count == 511 && rrBuf[0] == 0x29) ? "OK" : "FAILED");
+					if (!(count == 255 || (count == 257 && rrBuf[0] == 0x01) || (count == 0 && rrBuf[0] == 0x12) || (count == 254 && rrBuf[0] == 0x12) || (count == 511 && rrBuf[0] == 0x29))) {
 						failed = 1;
 						printf("FAILED\n");
 					}
-					fprintf(fp, "-----new----- count: %d %s\n%02hhx%02hhx%02hhx%02hhx%02hhx%02hhx\n", count, (count == 255 || (count == 257 && inBuf[1] == 0x02) || (count == 0 && inBuf[1] == 0x12) || (count == 254 && inBuf[1] == 0x13) || (count == 511 && inBuf[1] == 0x2f)) ? "OK" : "FAILED", inBuf[1],inBuf[3],inBuf[2],inBuf[5],inBuf[4],inBuf[6]);
+					fprintf(fp, "-----new----- count: %d %s\n%02hhx%02hhx%02hhx%02hhx%02hhx%02hhx\n", count, (count == 255 || (count == 257 && rrBuf[0] == 0x01) || (count == 0 && rrBuf[0] == 0x12) || (count == 254 && rrBuf[0] == 0x12) || (count == 511 && rrBuf[0] == 0x29)) ? "OK" : "FAILED", inBuf[1],inBuf[3],inBuf[2],inBuf[5],inBuf[4],inBuf[6]);
 					for(l=0;l<5;l++) {
 						rrBuf[l] = inBuf[l+1];
 					}

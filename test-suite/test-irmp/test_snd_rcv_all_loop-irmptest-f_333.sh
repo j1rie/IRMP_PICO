@@ -74,7 +74,7 @@ for irdata in \
 		"47 001f 003f" \
 		"60 001f 003f" ;
 do
-	echo "# [${irdata}]"
-	./irsnd-333kHz ${irdata}
+	echo "# [${irdata}]" >> 333kHz.txt
+	./irsnd-333kHz ${irdata} >> 333kHz.txt
 done
 #done

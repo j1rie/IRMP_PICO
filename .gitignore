@@ -19,6 +19,8 @@ test-suite/test_snd_rcv_all_loop4.sh
 test-suite/test_snd_rcv_all_loop5.sh
 test-suite/test_snd_rcv_all_loop6.sh
 test-suite/test_snd_rcv_all_loop7.sh
+test-suite/test_snd_rcv_all_loop8.sh
+test-suite/test_snd_rcv_all_loop9.sh
 irmpconfig/Linux/compare_testfiles.sh
 irmpconfig2/*
 test-suite/test-irmp/irmp-*kHz
@@ -29,3 +31,4 @@ irmpconfig/Linux/test*
 irmpconfig/Linux/cc
 test-suite/test-irmp/IR-Data/tmpsrc/*
 test-suite/test-irmp/irmp.c.*
+test-suite/test-irmp/irsnd.c.*

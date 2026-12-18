@@ -39,7 +39,7 @@
  */
 
 // typical protocols, disable here!             Enable  Remarks                 F_INTERRUPTS            Program Space
-#define IRSND_SUPPORT_SIRCS_PROTOCOL            1       // Sony SIRCS           >= 10000                 ~200 bytes
+#define IRSND_SUPPORT_SIRCS_PROTOCOL            1       // Sony SIRCS 12 bit    >= 10000                 ~200 bytes
 #define IRSND_SUPPORT_NEC_PROTOCOL              1       // NEC + APPLE          >= 10000                 ~100 bytes
 #define IRSND_SUPPORT_SAMSUNG_PROTOCOL          1       // Samsung + Samsung32  >= 10000                 ~300 bytes
 #define IRSND_SUPPORT_MATSUSHITA_PROTOCOL       1       // Matsushita           >= 10000                 ~200 bytes
@@ -89,6 +89,8 @@
 #define IRSND_SUPPORT_MITSU_HEAVY_PROTOCOL      1       // Mitsubishi-Heavy Aircondition, similar Timing to Panasonic beamer
 #define IRSND_SUPPORT_IRMP16_PROTOCOL           0       // IRMP specific        >= 15000                 ~250 bytes
 #define IRSND_SUPPORT_MELINERA_PROTOCOL         1       // MELINERA (Lidl)      >= 10000                 ~100 bytes
+#define IRSND_SUPPORT_SIRCS15_PROTOCOL          1       // Sony SIRCS 15 bit    >= 10000                 ~200 bytes
+#define IRSND_SUPPORT_SIRCS20_PROTOCOL          1       // Sony SIRCS 20 bit    >= 10000                 ~200 bytes
 #endif // ! defined(ARDUINO)
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------

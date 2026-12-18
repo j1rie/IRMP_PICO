@@ -1198,8 +1198,8 @@ bitsrevervse (uint16_t x, uint8_t len)
 }
 
 
-#if IRSND_SUPPORT_SIRCS_PROTOCOL == 1
-static uint8_t  sircs_additional_bitlen;
+#if IRSND_SUPPORT_SIRCS_PROTOCOL == 1 || IRSND_SUPPORT_SIRCS15_PROTOCOL == 1 || IRSND_SUPPORT_SIRCS20_PROTOCOL == 1
+static uint8_t  sircs_complete_data_len;
 #endif // IRSND_SUPPORT_SIRCS_PROTOCOL == 1
 
 /*
@@ -1260,36 +1260,44 @@ irsnd_send_data (IRMP_DATA * irmp_data_p, uint8_t do_wait)
 
     switch (irsnd_protocol)
     {
-#if IRSND_SUPPORT_SIRCS_PROTOCOL == 1
+#if IRSND_SUPPORT_SIRCS_PROTOCOL == 1 || IRSND_SUPPORT_SIRCS15_PROTOCOL == 1 || IRSND_SUPPORT_SIRCS20_PROTOCOL == 1
         case IRMP_SIRCS_PROTOCOL:
         {
-            // uint8_t  sircs_additional_command_len;
-            uint8_t  sircs_additional_address_len;
+            sircs_complete_data_len = SIRCS_COMPLETE_DATA_LEN_12;
+            command = bitsrevervse (irmp_data_p->command, 7);
+            irsnd_buffer[0] = (command & 0x007F) << 1;                                                  // CCCC**** 7 bit command
 
-            sircs_additional_bitlen = (irmp_data_p->address & 0xFF00) >> 8;                             // additional bitlen
+            address = bitsrevervse (irmp_data_p->address, 5);
+            irsnd_buffer[0] |= (address & 0x0010) >> 4;                                                 // 7 bit command + 1 bit address
+            irsnd_buffer[1] =  (address & 0x000F) << 4;                                                 // 4 bit address
 
-            if (sircs_additional_bitlen > 15 - SIRCS_MINIMUM_DATA_LEN)                                  // 15-12=3
-            {
-                // sircs_additional_command_len = 15 - SIRCS_MINIMUM_DATA_LEN;
-                sircs_additional_address_len = sircs_additional_bitlen - (15 - SIRCS_MINIMUM_DATA_LEN);
-            }
-            else
-            {
-                // sircs_additional_command_len = sircs_additional_bitlen;
-                sircs_additional_address_len = 0;
-            }
+            irsnd_busy      = TRUE;
+            break;
+        }
+        case IRMP_SIRCS15_PROTOCOL:
+        {
+            sircs_complete_data_len = SIRCS_COMPLETE_DATA_LEN_15;
+            command = bitsrevervse (irmp_data_p->command, 7);
+            irsnd_buffer[0] = (command & 0x007F) << 1;                                                  // CCCC**** 7 bit command
 
-            command = bitsrevervse (irmp_data_p->command, 15);
+            address = bitsrevervse (irmp_data_p->address, 8);
+            irsnd_buffer[0] |= (address & 0x0080) >> 7;                                                 // 7 bit command + 1 bit address
+            irsnd_buffer[1] =  (address & 0x007F) << 1;                                                 // 7 bit address
 
-            irsnd_buffer[0] = (command & 0x7F80) >> 7;                                                  // CCCCCCCC 8 bit extended address in command
-            irsnd_buffer[1] = (command & 0x007F) << 1;                                                  // CCCC**** 7 bit command
+            irsnd_busy      = TRUE;
+            break;
+        }
+        case IRMP_SIRCS20_PROTOCOL:
+        {
+            sircs_complete_data_len = SIRCS_COMPLETE_DATA_LEN_20;
+            command = bitsrevervse (irmp_data_p->command, 7);
+            irsnd_buffer[0] = (command & 0x007F) << 1;                                                  // CCCC**** 7 bit command
 
-            if (sircs_additional_address_len > 0)
-            {
-                address = bitsrevervse (irmp_data_p->address, 5);
-                irsnd_buffer[1] |= (address & 0x0010) >> 4;                                             // 7 bit command + 1 bit address
-                irsnd_buffer[2] =  (address & 0x000F) << 4;                                             // 4 bit address
-            }
+            address = bitsrevervse (irmp_data_p->address, 13);
+            irsnd_buffer[0] |= (address & 0x1000) >> 12;                                                // 7 bit command + 1 bit address
+            irsnd_buffer[1] =  (address & 0x0FF0) >> 4;                                                 // 8 bit address
+            irsnd_buffer[2] =  (address & 0x000F) << 4;                                                 // 4 bit address
+
             irsnd_busy      = TRUE;
             break;
         }
@@ -2087,8 +2095,10 @@ irsnd_ISR (void)
                  */
                 switch (irsnd_protocol)
                 {
-#if IRSND_SUPPORT_SIRCS_PROTOCOL == 1
+#if IRSND_SUPPORT_SIRCS_PROTOCOL == 1 || IRSND_SUPPORT_SIRCS15_PROTOCOL == 1 || IRSND_SUPPORT_SIRCS20_PROTOCOL == 1
                     case IRMP_SIRCS_PROTOCOL:
+                    case IRMP_SIRCS15_PROTOCOL:
+                    case IRMP_SIRCS20_PROTOCOL:
                     {
                         startbit_pulse_len          = IRSND_SIRCS_START_BIT_PULSE_LEN;
                         startbit_pause_len          = IRSND_SIRCS_START_BIT_PAUSE_LEN - 1;
@@ -2097,7 +2107,7 @@ irsnd_ISR (void)
                         pulse_0_len                 = IRSND_SIRCS_0_PULSE_LEN;
                         pause_0_len                 = IRSND_SIRCS_PAUSE_LEN - 1;
                         has_stop_bit                = SIRCS_STOP_BIT;
-                        complete_data_len           = SIRCS_MINIMUM_DATA_LEN + sircs_additional_bitlen;
+                        complete_data_len           = sircs_complete_data_len;
                         n_auto_repetitions          = (repeat_counter == 0) ? SIRCS_FRAMES : 1;             // 3 frames auto repetition if first frame
                         auto_repetition_pause_len   = IRSND_SIRCS_AUTO_REPETITION_PAUSE_LEN;                // 25ms pause
                         repeat_frame_pause_len      = IRSND_SIRCS_FRAME_REPEAT_PAUSE_LEN;
@@ -2857,8 +2867,10 @@ irsnd_ISR (void)
 
             switch (irsnd_protocol)
             {
-#if IRSND_SUPPORT_SIRCS_PROTOCOL == 1
+#if IRSND_SUPPORT_SIRCS_PROTOCOL == 1 || IRSND_SUPPORT_SIRCS15_PROTOCOL == 1 || IRSND_SUPPORT_SIRCS20_PROTOCOL == 1
                 case IRMP_SIRCS_PROTOCOL:
+                case IRMP_SIRCS15_PROTOCOL:
+                case IRMP_SIRCS20_PROTOCOL:
 #endif
 #if IRSND_SUPPORT_NEC_PROTOCOL == 1
                 case IRMP_NEC_PROTOCOL:
@@ -2964,7 +2976,7 @@ irsnd_ISR (void)
     IRSND_SUPPORT_FDC_PROTOCOL == 1 || IRSND_SUPPORT_RCCAR_PROTOCOL == 1 || IRSND_SUPPORT_JVC_PROTOCOL == 1 || IRSND_SUPPORT_NIKON_PROTOCOL == 1 || \
     IRSND_SUPPORT_LEGO_PROTOCOL == 1 || IRSND_SUPPORT_THOMSON_PROTOCOL == 1 || IRSND_SUPPORT_ROOMBA_PROTOCOL == 1 || IRSND_SUPPORT_TELEFUNKEN_PROTOCOL == 1 || \
     IRSND_SUPPORT_PENTAX_PROTOCOL == 1 || IRSND_SUPPORT_ACP24_PROTOCOL == 1 || IRSND_SUPPORT_PANASONIC_PROTOCOL == 1 || IRSND_SUPPORT_BOSE_PROTOCOL == 1 || \
-    IRSND_SUPPORT_MITSU_HEAVY_PROTOCOL == 1 || IRSND_SUPPORT_IRMP16_PROTOCOL == 1 || IRSND_SUPPORT_MELINERA_PROTOCOL
+    IRSND_SUPPORT_MITSU_HEAVY_PROTOCOL == 1 || IRSND_SUPPORT_IRMP16_PROTOCOL == 1 || IRSND_SUPPORT_MELINERA_PROTOCOL || IRSND_SUPPORT_SIRCS15_PROTOCOL == 1 || IRSND_SUPPORT_SIRCS20_PROTOCOL == 1
                 {
                     if (pulse_counter == 0)
                     {
